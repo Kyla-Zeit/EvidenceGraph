@@ -459,7 +459,7 @@ public static class DbInitializer
                 OriginalOrDerivative = "Original",
                 ProcessingStatus = ProcessingStatus.Complete,
                 ReviewStatus = ReviewStatus.Approved,
-                ExtractedText = $"{{"record":"{evNum}", "title":"{datasets[i]}", "ip":"198.51.100.42", "domain":"northstar-example.test", "user":"admin@northstar-example.test"}}"
+                ExtractedText = $"{{\"record\":\"{evNum}\", \"title\":\"{datasets[i]}\", \"ip\":\"198.51.100.42\", \"domain\":\"northstar-example.test\", \"user\":\"admin@northstar-example.test\"}}"
             });
         }
 
