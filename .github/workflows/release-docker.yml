@@ -1,0 +1,36 @@
+name: Docker Demo Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build downloadable Docker package
+        run: |
+          mkdir -p package/EvidenceGraph
+          git archive HEAD | tar -x -C package/EvidenceGraph
+          rm -rf package/EvidenceGraph/.project-import
+          cp START-HERE.txt package/EvidenceGraph/START-HERE.txt
+          cd package && zip -r ../EvidenceGraph-Docker.zip EvidenceGraph
+          cd .. && sha256sum EvidenceGraph-Docker.zip && unzip -l EvidenceGraph-Docker.zip | head -30
+      - name: Publish downloadable package
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          target_commitish: ${{ github.sha }}
+          name: EvidenceGraph v1.0.0 — Docker demo
+          body: |
+            Download **EvidenceGraph-Docker.zip** below, unzip it, open **START-HERE.txt**, and run `docker compose up -d --build`. Then open http://localhost:3000 and sign in with the demo login in the start-here file.
+
+            You need Docker Desktop (free). There is no hosted live demo: the stack is six local services and cannot run on static hosting.
+
+            Demo only: all Operation Northstar data is synthetic, the demo credentials are public, and the answer engine is a deterministic mock provider — no live LLM is called. Do not load real evidence into this build.
+          files: EvidenceGraph-Docker.zip
