@@ -2,37 +2,43 @@
 
 **Enterprise AI-Assisted Digital Evidence & Investigative Intelligence Platform**
 
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
+[![CI](https://github.com/Kyla-Zeit/EvidenceGraph/actions/workflows/ci.yml/badge.svg)](https://github.com/Kyla-Zeit/EvidenceGraph/actions/workflows/ci.yml)
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0_LTS-512BD4.svg?logo=dotnet)]()
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688.svg?logo=fastapi)]()
-[![React 19](https://img.shields.io/badge/React-18.3_/_Vite-61DAFB.svg?logo=react)]()
+[![React 18.3](https://img.shields.io/badge/React-18.3_/_Vite-61DAFB.svg?logo=react)]()
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6.svg?logo=typescript)]()
-[![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1.svg?logo=postgresql)]()
+[![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1.svg?logo=postgresql)]()
 [![Neo4j 5](https://img.shields.io/badge/Neo4j-5.26-008CC1.svg?logo=neo4j)]()
 [![MinIO](https://img.shields.io/badge/MinIO-S3_Immutable-C72C48.svg?logo=minio)]()
 [![Docker](https://img.shields.io/badge/Docker-Compose_Ready-2496ED.svg?logo=docker)]()
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> *"Evidence first. AI second. Trace every claim to an unassailable digital origin."*
+> *"Evidence first. AI second. Trace every claim back to its source record."*
 
-EvidenceGraph is a production-grade digital evidence analysis and investigative intelligence platform engineered for law enforcement, cyber threat intelligence (CTI), financial crimes investigators, and digital forensics teams. 
+EvidenceGraph is a portfolio digital evidence analysis and investigative intelligence platform, built to show how a system for law enforcement, cyber threat intelligence (CTI), financial crimes investigators, and digital forensics teams could keep AI output tied to source records. It runs locally with Docker Compose and a fully synthetic seeded case; it is not a deployed production service.
 
-Unlike generic generative AI tools or surface-level CRUD dashboards, EvidenceGraph enforces strict **chain of custody, cryptographic immutability, deterministic entity resolution, multi-hop knowledge graph traversal, and citation-grounded GraphRAG AI** that prevents hallucinations and guarantees forensic defensibility in judicial proceedings.
+Unlike generic generative AI tools or surface-level CRUD dashboards, EvidenceGraph is designed around **chain of custody, tamper-evident hashing, deterministic entity resolution, multi-hop knowledge graph traversal, and citation-grounded answers**. The shipped answer engine is a deterministic mock provider (see below), not a live large language model, so its answers are reproducible and bounded by the seeded records.
 
 ---
+
+## Download and run it (Docker)
+
+**[Download EvidenceGraph-Docker.zip](https://github.com/Kyla-Zeit/EvidenceGraph/releases/latest/download/EvidenceGraph-Docker.zip)** — unzip it, open `START-HERE.txt`, and follow the three steps there. You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) (free); there is no hosted live demo, because the stack is six local services (web, API, analysis service, PostgreSQL, Neo4j, and MinIO) and cannot run on static hosting. The demo login is in the start-here file and below. All case data is synthetic — do not load real evidence into this demo build.
+
+**Honest scope:** the "AI" answer engine shipped in this repo is a deterministic mock provider (`evidencegraph-mock-v1`) that composes citation-grounded answers from retrieved chunks with fixed rules. No live OpenAI, Ollama, or other LLM is called, even if `AI_PROVIDER` is changed; a real provider adapter is future work. Extraction, entity resolution, graph projection, hashing, and the audit chain are real code.
 
 ## Product at a glance
 
 | Area | Implementation & Architecture |
 | :--- | :--- |
-| **System of Record (Authority)** | ASP.NET Core 8.0 Web API, Clean Architecture, EF Core 8, PostgreSQL 16 (Relational Legal Baseline) |
+| **System of Record (Authority)** | ASP.NET Core 8.0 Web API, Clean Architecture, EF Core 8, PostgreSQL 17 (Relational Legal Baseline) |
 | **Analytical & Intelligence Engine** | Python 3.11, FastAPI, Pydantic v2, RapidFuzz, Deterministic Regex Parsers, NLP/NER Extractions |
 | **Knowledge Graph Analytics** | Neo4j 5.26 Community (Derived Analytical Projection) with In-Memory NetworkX Fallback Engine |
 | **Immutable Object Storage** | MinIO S3 (`evidence-original` write-once bucket) with on-the-wire dual `SHA-256` & `SHA-512` streaming |
-| **Investigative Workspace (UI)** | React 18.3 / 19, TypeScript 5.7, Vite 6, Tailwind CSS 3.4, Cytoscape.js, Lucide Icons |
+| **Investigative Workspace (UI)** | React 18.3, TypeScript 5.7, Vite 6, Tailwind CSS 3.4, Cytoscape.js, Lucide Icons |
 | **Audit & Cryptography** | Forward-linked cryptographic SHA-256 Hash Chain with real-time $O(N)$ mathematical tamper verification |
 | **Grounding & AI Safety** | Citation-Grounded GraphRAG with deterministic deep-linkable chunk citations (`[EV-xxx §yy]`) & prompt injection defense |
-| **Pre-Seeded Showcase Dossier** | Operation Northstar (`EG-2026-0042`): 50 synthetic evidence artifacts, 15 entities, 18 relationships, 7 verifiable discoveries |
+| **Pre-Seeded Showcase Dossier** | Operation Northstar (`EG-2026-0042`): 50 synthetic evidence artifacts, 15 entities, and 7 seeded relationships |
 | **Deployment & Delivery** | Multi-stage Dockerfiles, Docker Compose one-command orchestration, Nginx reverse proxy |
 
 ---
@@ -42,7 +48,7 @@ Unlike generic generative AI tools or surface-level CRUD dashboards, EvidenceGra
 ```text
 Evidence Ingestion & Dual Hash Computation (SHA-256 & SHA-512)
                       ↓
-Immutable Object Storage (MinIO S3) & Authoritative Registration (PostgreSQL 16)
+Immutable Object Storage (MinIO S3) & Authoritative Registration (PostgreSQL 17)
                       ↓
 Deterministic Chunking & Entity Extraction (Regex + NLP Parsers)
                       ↓
@@ -59,12 +65,12 @@ Tamper-Evident SHA-256 Audit Trail Cryptographic Verification
 
 ## System architecture
 
-EvidenceGraph employs a **Dual-Store Architecture** that cleanly isolates the **Authoritative System of Record** (PostgreSQL 16) from the **Derived Analytical Knowledge Graph** (Neo4j 5.x / NetworkX) and **Immutable Object Storage** (MinIO S3).
+EvidenceGraph employs a **Dual-Store Architecture** that cleanly isolates the **Authoritative System of Record** (PostgreSQL 17) from the **Derived Analytical Knowledge Graph** (Neo4j 5.x / NetworkX) and **Immutable Object Storage** (MinIO S3).
 
 ```mermaid
 flowchart TB
     subgraph Client["Frontend Presentation Layer"]
-        UI["React 19 + TypeScript + Vite SPA"]
+        UI["React 18.3 + TypeScript + Vite SPA"]
         Cyto["Cytoscape.js Link Graph Canvas"]
         UI --- Cyto
     end
@@ -80,7 +86,7 @@ flowchart TB
     end
 
     subgraph StorageLayer["Data & Persistence Layer"]
-        PG[("PostgreSQL 16 (Authoritative System of Record)")]
+        PG[("PostgreSQL 17 (Authoritative System of Record)")]
         S3[("MinIO S3 (evidence-original write-once bucket)")]
     end
 
@@ -132,8 +138,8 @@ flowchart TB
 - **Visual node states**: Confirmed entities and relationships render as solid nodes/edges; unconfirmed AI suggestions render as dashed amber outlines.
 - **1-Click graph rebuild**: Reconstruct the entire Neo4j graph projection on demand from the authoritative PostgreSQL database.
 
-### 4. Citation-grounded GraphRAG AI workspace
-- **Grounded retrieval-augmented generation**: AI answers are strictly bounded by retrieved evidence text chunks and knowledge graph relationships.
+### 4. Citation-grounded answer workspace (deterministic mock provider)
+- **Grounded answer composition**: answers are composed by a deterministic mock provider from retrieved evidence text chunks and knowledge graph relationships; no live LLM is called in the shipped build.
 - **Deep-linkable chunk citations**: Every AI assertion includes clickable citation badges (e.g. `[EV-001 §1]`, `[EV-014 §2]`) that immediately open the source document and highlight the exact text range.
 - **Multi-layer prompt injection defense**: XML perimeter fencing, heuristic pre-scanning, and prompt-hardening prevent adversarial prompt overrides embedded in evidence documents.
 - **AI Reasoning Trace inspector**: Full transparency into token consumption, inference latency, prompt template versions, and positive vs. negative confidence factor breakdowns.
@@ -163,14 +169,12 @@ flowchart TB
 
 EvidenceGraph comes pre-seeded with **Operation Northstar**, a realistic multi-jurisdictional financial fraud and shell network investigation featuring **50 synthetic evidence artifacts** (`EV-001` through `EV-050`).
 
-### The 7 discoveries (verifiable in platform)
-1. **Discovery A (Direct Communication)**: Alex Mercer contacted Jordan Ellis via encrypted VoIP call (`EV-001 §1`, `EV-014 §2`).
-2. **Discovery B (Hidden Asset Transfer)**: Mercer diverted corporate funds through Northstar Holdings LLC and Meridian Trade Capital into Bitcoin wallet `1bc1q9x...` (`EV-005 §2`, `EV-012 §1`, `EV-028 §1`).
-3. **Discovery C (Shared Burner Infrastructure)**: Mercer and Ellis both registered hotel stays and vehicle rentals using the same burner phone `+1-555-019-2834` (`EV-003 §1`, `EV-022 §1`).
-4. **Discovery D (Nominee Corporate Cloaking)**: Elena Rostova was installed as nominal director while Mercer retained secret power of attorney (`EV-008 §1`, `EV-031 §3`).
-5. **Discovery E (Command Node Attribution)**: Mercer accessed infrastructure through VPN IP `198.51.100.42` (`EV-019 §1`).
-6. **Discovery F (Alibi Contradiction)**: Mercer claimed home presence between 13:00-15:00 (`EV-017 §1`), directly contradicted by ATM withdrawal at 13:47 (`EV-033 §1`).
-7. **Discovery G (Crypto Mixer Trace)**: Multi-hop trace from USD wire to cryptocurrency mixer output (`EV-028 §1`, `EV-040 §2`, `EV-049 §1`).
+### What the seeded records show
+1. **Direct communication**: Alex Mercer (+1-555-0192) and Jordan Ellis (+1-555-0184) appear together in call records and chat transcripts (`EV-013`–`EV-022`, `EV-023`).
+2. **Shared recovery number**: `+1-555-0192` is the recovery and contact number on Northstar account records tied to both Mercer and Ellis (`EV-001`, `EV-024`).
+3. **Payment trail**: Victim payments reference invoice `INV-2026-9042` and wallet `0x71CB71F38492A000` (`EV-001`, `EV-025`, `EV-026`).
+4. **Shared infrastructure**: `northstar-example.test` mail and web records resolve to documentation IP `198.51.100.42` (`EV-001`, `EV-007`, `EV-008`).
+5. **Alibi contradiction**: Mercer claimed to be home between 13:00 and 15:00 (`EV-034`), while the ledger records an ATM withdrawal at 13:47 (`EV-025`).
 
 ---
 
@@ -179,7 +183,7 @@ EvidenceGraph comes pre-seeded with **Operation Northstar**, a realistic multi-j
 Follow this 12-step sequence to experience the full operational capability of EvidenceGraph:
 
 1. **Authentication**: Sign in as `investigator@evidencegraph.local`. Observe the institutional security banner and active badge number `INV-784`.
-2. **Case Dashboard**: Review Case `EG-2026-0042` (*Operation Northstar*). Inspect KPI metrics (50 Evidence Items, 15 Entities, 18 Relationships, 1 Flagged Conflict).
+2. **Case Dashboard**: Review Case `EG-2026-0042` (*Operation Northstar*). Inspect KPI metrics (50 Evidence Items, 15 Entities, 7 Relationships, 1 Flagged Conflict).
 3. **Evidence Archive**: Navigate to `/evidence`. Filter by `Document`, `Email`, or `CallRecord`. Observe SHA-256 digests and acquisition timestamps.
 4. **Physical Integrity Verification**: Click on `EV-014`. Open the *Integrity Verification* tab and execute real-time physical verification. Observe the live byte-stream SHA-256 match.
 5. **Deterministic Chunk Deep Links**: Switch to the *Extracted Text & Chunks* tab. Inspect stable chunk tags (e.g., `[EV-014 §2]`) with individual text hashes.
@@ -187,7 +191,7 @@ Follow this 12-step sequence to experience the full operational capability of Ev
 7. **Interactive Link Graph (Cytoscape.js)**: Navigate to `/graph`. Switch layouts between `Force-Directed (CoSE)`, `Hierarchical (Dagre)`, and `Concentric`.
 8. **Multi-Hop Shortest Path Discovery**: In the graph toolbar, select **Source**: `Alex Mercer` and **Target**: `Jordan Ellis`. Click **Find Shortest Path**. Observe the multi-hop highlighted golden path.
 9. **Timeline & Contradiction Detection**: Navigate to `/timeline`. Inspect the chronological event sequence. Click on the highlighted **Alibi Contradiction** banner (`EV-017` vs `EV-033`).
-10. **Citation-Grounded GraphRAG**: Navigate to `/analysis`. Click the suggested query: *"How are Alex Mercer and Jordan Ellis connected?"*. Watch the AI synthesize the answer with clickable chunk citations (`[EV-001 §1]`, `[EV-014 §2]`).
+10. **Citation-Grounded GraphRAG**: Navigate to `/analysis`. Click the suggested query: *"How are Alex Mercer and Jordan Ellis connected?"*. Watch the deterministic mock provider compose the answer with clickable chunk citations (`[EV-001 §1]`, `[EV-014 §2]`).
 11. **Inspection of AI Execution Trace**: Click **Inspect AI Reasoning Trace**. View token counts, latency, prompt template version, and the positive/negative confidence factor breakdown.
 12. **Tamper-Evident Audit Verification**: Navigate to `/audit`. Click **Verify Global Hash Chain**. Observe the mathematical verification verifying all cryptographic links without failure.
 
@@ -197,10 +201,10 @@ Follow this 12-step sequence to experience the full operational capability of Ev
 
 | Layer | Component | Technologies / Libraries |
 | :--- | :--- | :--- |
-| **Backend API** | System of Record | ASP.NET Core 8.0, EF Core 8.0, PostgreSQL 16, ASP.NET Identity, JWT Authentication, RFC 7807 Problem Details, MinIO S3 SDK |
+| **Backend API** | System of Record | ASP.NET Core 8.0, EF Core 8.0, PostgreSQL 17, ASP.NET Identity, JWT Authentication, RFC 7807 Problem Details, MinIO S3 SDK |
 | **Analysis Service** | Intelligence Engine | Python 3.11, FastAPI, Neo4j Python Driver, NetworkX, RapidFuzz, PyPDF, Pillow, Pydantic v2 |
-| **Frontend Web** | Investigative SPA | React 18.3 / 19, TypeScript 5.7, Vite 6, Tailwind CSS 3.4, Cytoscape.js, cytoscape-dagre, Lucide React, TanStack Query |
-| **Databases** | Relational & Graph | PostgreSQL 16, Neo4j 5.26 Community, MinIO S3 (RELEASE.2024) |
+| **Frontend Web** | Investigative SPA | React 18.3, TypeScript 5.7, Vite 6, Tailwind CSS 3.4, Cytoscape.js, cytoscape-dagre, Lucide React, TanStack Query |
+| **Databases** | Relational & Graph | PostgreSQL 17, Neo4j 5.26 Community, MinIO S3 (RELEASE.2025-02) |
 | **Testing** | Automated Quality | xUnit / FluentAssertions (.NET), Pytest / Pytest-Asyncio (Python), Vitest / React Testing Library (Web), Playwright (E2E) |
 | **DevOps** | Containerization | Docker Compose, Multi-stage Dockerfiles, Nginx Reverse Proxy, GitHub Actions CI |
 
@@ -220,14 +224,14 @@ git clone https://github.com/Kyla-Zeit/EvidenceGraph.git
 cd EvidenceGraph
 
 # Launch all microservices (PostgreSQL, Neo4j, MinIO, ASP.NET Core API, Python Analysis, React Web)
-docker-compose up -d --build
+docker compose up -d --build
 ```
 
 Access the application endpoints:
 - **Web Workspace**: [http://localhost:3000](http://localhost:3000)
 - **API Swagger Documentation**: [http://localhost:5000/swagger](http://localhost:5000/swagger)
-- **Neo4j Browser**: [http://localhost:7474](http://localhost:7474) (User: `neo4j`, Pass: `password123`)
-- **MinIO S3 Console**: [http://localhost:9001](http://localhost:9001) (User: `minioadmin`, Pass: `minioadmin`)
+- **Neo4j Browser**: [http://localhost:7474](http://localhost:7474) (development credentials are in `docker-compose.yml`; change them before any non-local use)
+- **MinIO S3 Console**: [http://localhost:9001](http://localhost:9001) (development credentials are in `docker-compose.yml`; change them before any non-local use)
 
 ---
 
@@ -279,11 +283,11 @@ npm run dev
 
 | Test Suite | Framework | Command | Results |
 | :--- | :--- | :--- | :--- |
-| **Backend Core & API** | xUnit / .NET 8 | `dotnet test apps/api/EvidenceGraph.sln` | **8/8 PASSED (100%)** |
-| **Analysis Engine & RAG** | Pytest / Asyncio | `pytest apps/analysis-service` | **10/10 PASSED (100%)** |
-| **Frontend Components** | Vitest / Testing Lib | `npm run test` (in `apps/web`) | **1/1 PASSED (100%)** |
-| **TypeScript Typecheck** | TypeScript 5.7 | `npm run typecheck` (in `apps/web`) | **0 Errors (100%)** |
-| **Production Build** | Vite 6 / Rollup | `npm run build` (in `apps/web`) | **Clean Bundle (100%)** |
+| **Backend Core & API** | xUnit / .NET 8 | `dotnet test apps/api/EvidenceGraph.sln` | **7 tests, run in CI** |
+| **Analysis Engine & RAG** | Pytest / Asyncio | `pytest apps/analysis-service` | **10/10 passed** |
+| **Frontend Components** | Vitest / Testing Lib | `npm run test` (in `apps/web`) | **15/15 passed** |
+| **TypeScript Typecheck** | TypeScript 5.7 | `npm run typecheck` (in `apps/web`) | **0 errors** |
+| **Production Build** | Vite 6 / Rollup | `npm run build` (in `apps/web`) | **Builds clean** |
 
 ---
 
@@ -302,7 +306,7 @@ All core engineering decisions are documented in [`docs/adrs/`](docs/adrs/):
 
 ## License & synthetic data notice
 
-EvidenceGraph is open source software licensed under the **Apache 2.0 License**. See [LICENSE](LICENSE) for details.
+EvidenceGraph is open source software licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
 
 > [!IMPORTANT]
 > **Synthetic Data Disclaimer**: All individuals, organizations, phone numbers, email addresses, IP addresses, cryptocurrency wallets, and events depicted in Case `EG-2026-0042` (*Operation Northstar*) are **100% fictional and synthetically generated** for technical demonstration and educational research purposes. Any resemblance to real persons, living or dead, or actual events is purely coincidental.
