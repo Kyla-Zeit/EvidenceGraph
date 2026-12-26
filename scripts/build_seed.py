@@ -276,6 +276,54 @@ with open(p, "a", encoding="utf-8") as f:
             ExtractedText = "timestamp,sender,recipient,amount,currency,reference\\n2026-03-04T13:47:00Z,Victim-Corp-A,0x71CB71F38492A000,4500.00,USDC,INV-2026-9042\\n2026-03-04T13:47:00Z,Alex Mercer,ATM-Location-NorthBranch,500.00,USD,ATM-WDL-994"
         });
 
+        items.Add(new EvidenceItem
+        {
+            Id = Guid.NewGuid(),
+            CaseId = caseId,
+            EvidenceNumber = "EV-024",
+            Title = "VoIP Session Log - Shared Recovery Number",
+            Description = "VoIP sessions registered to the shared recovery number +1-555-0192.",
+            EvidenceType = EvidenceType.CallRecord,
+            OriginalFilename = "voip_sessions_5550192.csv",
+            StoredObjectKey = "telecom/voip_sessions_5550192.csv",
+            MimeType = "text/csv",
+            FileSize = 18200,
+            Sha256 = ComputeSha256("voip_sessions_5550192_data"),
+            AcquiredAt = DateTimeOffset.UtcNow.AddDays(-9),
+            UploadedAt = DateTimeOffset.UtcNow.AddDays(-9),
+            UploadedByUserId = userId,
+            SourceDescription = "VoIP Provider Production",
+            CollectionMethod = "Carrier Production",
+            OriginalOrDerivative = "Original",
+            ProcessingStatus = ProcessingStatus.Complete,
+            ReviewStatus = ReviewStatus.Approved,
+            ExtractedText = "timestamp,account,source_number,destination_number,duration_seconds\n2026-03-04T11:58:00Z,alex.mercer,+1-555-0192,+1-555-0184,214\n2026-03-04T15:41:00Z,jordan.ellis,+1-555-0184,+1-555-0192,96"
+        });
+
+        items.Add(new EvidenceItem
+        {
+            Id = Guid.NewGuid(),
+            CaseId = caseId,
+            EvidenceNumber = "EV-026",
+            Title = "Wire Confirmation - Invoice INV-2026-9042",
+            Description = "Wire confirmation referencing Northstar invoice INV-2026-9042 and wallet 0x71CB71F38492A000.",
+            EvidenceType = EvidenceType.TransactionRecord,
+            OriginalFilename = "wire_confirmation_inv20269042.csv",
+            StoredObjectKey = "financial/wire_confirmation_inv20269042.csv",
+            MimeType = "text/csv",
+            FileSize = 9400,
+            Sha256 = ComputeSha256("wire_confirmation_inv20269042_data"),
+            AcquiredAt = DateTimeOffset.UtcNow.AddDays(-7),
+            UploadedAt = DateTimeOffset.UtcNow.AddDays(-7),
+            UploadedByUserId = userId,
+            SourceDescription = "Bank Records Production",
+            CollectionMethod = "Financial Production Order",
+            OriginalOrDerivative = "Original",
+            ProcessingStatus = ProcessingStatus.Complete,
+            ReviewStatus = ReviewStatus.Approved,
+            ExtractedText = "timestamp,sender,recipient,amount,currency,reference\n2026-03-04T13:52:00Z,Victim-Corp-A,Northstar Financial Services,4500.00,USD,INV-2026-9042"
+        });
+
         string[] reports = {
             "Investigator Report: Threat Actor Profile and Invoicing Scheme",
             "Investigator Report: Infrastructure Analysis for northstar-example.test",
