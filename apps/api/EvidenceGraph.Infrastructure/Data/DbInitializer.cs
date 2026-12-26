@@ -286,9 +286,7 @@ public static class DbInitializer
             OriginalOrDerivative = "Original",
             ProcessingStatus = ProcessingStatus.Complete,
             ReviewStatus = ReviewStatus.Approved,
-            ExtractedText = "timestamp,account,source_number,destination_number,duration_seconds
-2026-03-04T11:58:00Z,alex.mercer,+1-555-0192,+1-555-0184,214
-2026-03-04T15:41:00Z,jordan.ellis,+1-555-0184,+1-555-0192,96"
+            ExtractedText = "timestamp,account,source_number,destination_number,duration_seconds\n2026-03-04T11:58:00Z,alex.mercer,+1-555-0192,+1-555-0184,214\n2026-03-04T15:41:00Z,jordan.ellis,+1-555-0184,+1-555-0192,96"
         });
 
         items.Add(new EvidenceItem
@@ -312,8 +310,7 @@ public static class DbInitializer
             OriginalOrDerivative = "Original",
             ProcessingStatus = ProcessingStatus.Complete,
             ReviewStatus = ReviewStatus.Approved,
-            ExtractedText = "timestamp,sender,recipient,amount,currency,reference
-2026-03-04T13:52:00Z,Victim-Corp-A,Northstar Financial Services,4500.00,USD,INV-2026-9042"
+            ExtractedText = "timestamp,sender,recipient,amount,currency,reference\n2026-03-04T13:52:00Z,Victim-Corp-A,Northstar Financial Services,4500.00,USD,INV-2026-9042"
         });
 
         string[] reports = {
